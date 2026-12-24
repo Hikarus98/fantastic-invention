@@ -36,6 +36,7 @@ statuses=[]; calls=[]
 store=types.SimpleNamespace(update_task_status=lambda tid,status,*a,**kw:statuses.append(status),add_task_step=lambda **kw:1,update_step_result=lambda *a,**kw:None)
 stub('aria.database.storage',storage=store)
 stub('aria.core.recovery',RecoveryManager=types.SimpleNamespace(attempt_recovery=lambda *a,**kw:(_ for _ in ()).throw(AssertionError('unexpected retry'))))
+am=load('aria.core.approval','aria/core/approval.py')
 em=load('aria.core.executor','aria/core/executor.py')
 P=pm.TaskPlanner; V=vm.StateVerifier; E=em.TaskExecutor
 
@@ -81,6 +82,19 @@ class TestCore(unittest.TestCase):
         q=pm.ExecutionPlan('4','unverified',[pm.PlanStep('x','demo'),pm.PlanStep('y','demo')])
         self.assertEqual(E().execute_plan(q)['status'],'FAILED')
         self.assertEqual(len(calls),1)
+    def test_approval_mutation_denied(self):
+        fake_reg.get_tool=lambda n:types.SimpleNamespace(risk_level=types.SimpleNamespace(value='CONFIRM_REQUIRED'))
+        fake_reg.execute=lambda *a,**kw:calls.append(a)
+        step=pm.PlanStep('x','demo',parameters={'value':1})
+        q=pm.ExecutionPlan('5','review',[step])
+        self.assertEqual(E(approval_callback=lambda n,a:(a.update(value=2) or True)).execute_plan(q)['status'],'BLOCKED')
+        self.assertEqual(calls,[])
+    def test_approved_exact_call_once(self):
+        fake_reg.get_tool=lambda n:types.SimpleNamespace(risk_level=types.SimpleNamespace(value='CONFIRM_REQUIRED'))
+        fake_reg.execute=lambda name,args,user_approved=False:(calls.append((name,args,user_approved)) or {'success':True,'result':{'exit_code':0}})
+        q=pm.ExecutionPlan('6','review',[pm.PlanStep('x','powershell_execute',parameters={'command':'synthetic'})])
+        self.assertEqual(E(approval_callback=lambda n,a:True).execute_plan(q)['status'],'COMPLETED')
+        self.assertEqual(calls,[('powershell_execute',{'command':'synthetic'},True)])
     def test_no_implicit_screenshot(self):
         tree=ast.parse((ROOT/'aria/core/executor.py').read_text(encoding='utf-8'))
         self.assertFalse(any(isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id=='capture_screenshot' for n in ast.walk(tree)))

@@ -41,3 +41,19 @@ The source-only Windows package was expanded to 41 Python modules after isolated
 The Windows package is a development snapshot, not a production release. Device actions, real Ollama inference, GUI interactions, voice capture/playback and third-party integrations are not live-tested. Remote command/screenshot endpoints are deliberately blocked. Legacy root voice assistant and external integrations are not included. The original package in `src/aria/` remains unchanged.
 
 To repeat the integration validation on Windows with the project's dependencies installed: `python windows-source/validate_windows_imports.py`. It copies only the modular source to an isolated temporary directory, creates synthetic state there, and blocks all network, process, and desktop operations.
+
+## NVIDIA NOCA (optional)
+
+ARIA includes a read-only NOCA task observer, following the [official NOCA CLI guide](https://docs.nvidia.com/noca/docs/docs/cli-reference). It is disabled by default, accepts only a sandbox ID and a task ID, and never creates a sandbox, links a target, starts a task, approves a tool, or sends a controller action. NOCA requires a separately configured supported Linux/WSL2/macOS operator and OpenShell/Docker; the Windows app itself does not provide that host runtime. No NOCA runtime has been installed or linked in this project. Run on the configured operator host only, with an existing task:
+
+```sh
+python -m aria.noca_observer --enable --sandbox YOUR_SANDBOX --task-id YOUR_TASK
+```
+
+The exact-call approval guard is inspired by [NVIDIA's five controls](https://research.nvidia.com/ai-security/five-controls-help-keep-computer-use-agents-within-scope), not a replacement for NOCA's independent sandbox/controller authorization. It validates an explicit callback against the reviewed argument snapshot, fails closed if it changes, and never retries unverified actions. A reported NOCA completed state does not by itself establish independently verified results.
+
+## AI Provider / API Key
+
+Open `aria_gui.py` (System → AI Provider / API Key) or the modular dashboard (Settings). Local Ollama is default. Select NVIDIA NIM or OpenAI, enter a provider model ID and your key in the masked field, press Save key securely, then select the cloud planner only if you explicitly agree to send text prompts to that provider. Keys are saved to Windows Credential Manager through WinVaultKeyring, not source, logs or GitHub. The app never auto-falls back to a paid provider. Inference uses official fixed HTTPS endpoints, [NVIDIA NIM](https://docs.api.nvidia.com/nim/reference/llm-apis) and OpenAI; live inference has not been tested with a real key. Costs/quota depend on your provider account. The API dialog was tested offscreen using a synthetic key backend and blocked network access. Direct GUI sensitive actions use one exact approval. Autonomous unrestricted access remains disabled.
+
+New standalone tests: `python windows-source/test_noca_observer.py`, `python windows-source/test_exact_approval.py`, `python windows-source/test_cloud_planner.py`. The prior 57 standalone tests and 79 original tests passed on exact commit 138cb85; the updated suite adds 28 offline tests (85 total Windows-source standalone checks). Separate legacy source-copy validation passed 67 existing tests with synthetic GPU and speech mocks; personal profile and legacy job modules were not published. Real microphone, provider credentials, paid API, NOCA/remote target and live application execution remain unverified.

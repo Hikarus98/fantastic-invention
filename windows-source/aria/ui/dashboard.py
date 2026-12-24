@@ -182,7 +182,7 @@ class AriaDashboard(QMainWindow):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("ARIA - Autonomous AI Computer Agent")
+        self.setWindowTitle("ARIA — Autonomous AI Computer Agent")
         self.resize(1400, 900)
         self.setStyleSheet(DARK_STYLE)
         self.pool = QThreadPool.globalInstance()
@@ -220,11 +220,11 @@ class AriaDashboard(QMainWindow):
 
         self.nav_buttons = []
         pages = [
-            ("?? Task Execution", 0),
-            ("??? Screen Observation", 1),
-            ("??? Task History", 2),
-            ("?? MCP & Remote", 3),
-            ("?? Settings", 4),
+            ("🤖 Task Execution", 0),
+            ("👁️ Screen Observation", 1),
+            ("🗄️ Task History", 2),
+            ("🌐 MCP & Remote", 3),
+            ("⚙️ Settings", 4),
         ]
         for label, idx in pages:
             btn = QPushButton(label)
@@ -236,7 +236,7 @@ class AriaDashboard(QMainWindow):
         sb.addStretch()
 
         # Voice Trigger Button
-        self.btn_voice = QPushButton("?? Voice Command")
+        self.btn_voice = QPushButton("🎤 Voice Command")
         self.btn_voice.clicked.connect(self._on_voice_click)
         sb.addWidget(self.btn_voice)
 
@@ -271,11 +271,11 @@ class AriaDashboard(QMainWindow):
 
         top_bar.addStretch()
 
-        self.btn_pause = QPushButton("?? Pause")
+        self.btn_pause = QPushButton("⏸️ Pause")
         self.btn_pause.clicked.connect(self._on_pause_click)
         top_bar.addWidget(self.btn_pause)
 
-        self.btn_stop = QPushButton("?? Stop Agent")
+        self.btn_stop = QPushButton("🛑 Stop Agent")
         self.btn_stop.setObjectName("danger")
         self.btn_stop.clicked.connect(self._on_stop_click)
         top_bar.addWidget(self.btn_stop)
@@ -289,7 +289,7 @@ class AriaDashboard(QMainWindow):
         self.input_instruction.returnPressed.connect(self._on_run_task)
         input_bar.addWidget(self.input_instruction)
 
-        self.btn_run = QPushButton("? Execute")
+        self.btn_run = QPushButton("⚡ Execute")
         self.btn_run.setObjectName("primary")
         self.btn_run.clicked.connect(self._on_run_task)
         input_bar.addWidget(self.btn_run)
@@ -307,7 +307,7 @@ class AriaDashboard(QMainWindow):
         steps_panel = QFrame()
         steps_panel.setObjectName("panel")
         sp_vbox = QVBoxLayout(steps_panel)
-        sp_vbox.addWidget(QLabel("?? Planned Action Steps & Verification"))
+        sp_vbox.addWidget(QLabel("📋 Planned Action Steps & Verification"))
         self.list_steps = QListWidget()
         sp_vbox.addWidget(self.list_steps)
         splitter.addWidget(steps_panel)
@@ -316,7 +316,7 @@ class AriaDashboard(QMainWindow):
         logs_panel = QFrame()
         logs_panel.setObjectName("panel")
         lp_vbox = QVBoxLayout(logs_panel)
-        lp_vbox.addWidget(QLabel("?? Execution & Verification Log"))
+        lp_vbox.addWidget(QLabel("📜 Execution & Verification Log"))
         self.txt_logs = QTextBrowser()
         lp_vbox.addWidget(self.txt_logs)
         splitter.addWidget(logs_panel)
@@ -331,7 +331,7 @@ class AriaDashboard(QMainWindow):
         vbox.setContentsMargins(20, 20, 20, 20)
         vbox.addWidget(QLabel("Live Screen & Visual Grounding Observation"))
 
-        btn_shot = QPushButton("?? Capture Screen Now")
+        btn_shot = QPushButton("📸 Capture Screen Now")
         btn_shot.clicked.connect(self._capture_screen_preview)
         vbox.addWidget(btn_shot)
 
@@ -345,9 +345,9 @@ class AriaDashboard(QMainWindow):
         page = QWidget()
         vbox = QVBoxLayout(page)
         vbox.setContentsMargins(20, 20, 20, 20)
-        vbox.addWidget(QLabel("??? Persistent Task History & Audit Log (SQLite)"))
+        vbox.addWidget(QLabel("🗄️ Persistent Task History & Audit Log (SQLite)"))
 
-        btn_refresh = QPushButton("?? Refresh History")
+        btn_refresh = QPushButton("🔄 Refresh History")
         btn_refresh.clicked.connect(self._refresh_history)
         vbox.addWidget(btn_refresh)
 
@@ -359,7 +359,7 @@ class AriaDashboard(QMainWindow):
         page = QWidget()
         vbox = QVBoxLayout(page)
         vbox.setContentsMargins(20, 20, 20, 20)
-        vbox.addWidget(QLabel("?? MCP Servers & Remote PC Nodes"))
+        vbox.addWidget(QLabel("🌐 MCP Servers & Remote PC Nodes"))
 
         self.txt_mcp_info = QTextBrowser()
         vbox.addWidget(self.txt_mcp_info)
@@ -369,11 +369,18 @@ class AriaDashboard(QMainWindow):
         page = QWidget()
         vbox = QVBoxLayout(page)
         vbox.setContentsMargins(20, 20, 20, 20)
-        vbox.addWidget(QLabel("?? ARIA Configuration & Diagnostics"))
+        vbox.addWidget(QLabel("⚙️ ARIA Configuration & Diagnostics"))
 
+        provider_button = QPushButton("AI Provider / API Key")
+        provider_button.clicked.connect(self._show_provider_settings)
+        vbox.addWidget(provider_button)
         self.txt_settings_info = QTextBrowser()
         vbox.addWidget(self.txt_settings_info)
         return page
+
+    def _show_provider_settings(self):
+        from aria.ui.provider_settings import ProviderSettingsDialog
+        ProviderSettingsDialog(agent, self).exec()
 
     # --- Actions & Slots ---
     def _switch_page(self, idx: int):
@@ -440,7 +447,7 @@ class AriaDashboard(QMainWindow):
     def _on_stop_click(self):
         agent.task_manager.cancel_all()
         self.prog_bar.setValue(0)
-        self._log_output("?? Emergency Stop: All active executions cancelled.")
+        self._log_output("🛑 Emergency Stop: All active executions cancelled.")
 
     def _on_voice_click(self):
         self._log_output("[*] Voice recognition listening... (Speak Telugu or English)")

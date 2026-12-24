@@ -36,6 +36,12 @@ class AriaAgent:
         # Starting workers or connecting configured external tools requires an
         # explicit runtime action. Importing the module only constructs state.
 
+    def select_planner_brain(self, brain) -> None:
+        """Select the AI for future requests; no inference or connection at selection."""
+        self.brain = brain
+        self.planner = TaskPlanner(brain)
+        self.task_manager.planner = self.planner
+
     def process_instruction(
         self,
         instruction: str,
@@ -52,11 +58,14 @@ class AriaAgent:
         3. Execute with verification
         4. Report final result
         """
-        logger.info("Processing instruction: '%s'", instruction)
+        from aria.ai.cloud_planner import contains_credential_text
+        if contains_credential_text(instruction):
+            return {"status":"BLOCKED","summary":"Credential-like text detected. Use AI Provider / API Key settings instead."}
+        logger.info("Processing ARIA instruction.")
         storage.add_message(self.session_id, "user", instruction)
 
         # Create Plan
-        plan = self.planner.create_plan(instruction)
+        plan = TaskPlanner(self.brain).create_plan(instruction)
         storage.create_task(plan.plan_id, self.session_id, instruction)
 
         # Execute Plan

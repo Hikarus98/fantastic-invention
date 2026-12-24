@@ -14,6 +14,7 @@ from typing import Any, Callable, Dict, List, Optional
 from aria.database.storage import storage
 from aria.tools.registry import registry
 from .planner import ExecutionPlan, PlanStep
+from .approval import authorize_exact_action
 from .verifier import StateVerifier
 from .recovery import RecoveryManager
 
@@ -87,13 +88,19 @@ class TaskExecutor:
             pre_shot = ""
 
             # Risk and approval verification
-            user_approved = True
-            tool_def = registry.get_tool(step.action)
-            if tool_def and tool_def.risk_level.value == "CONFIRM_REQUIRED":
-                if self.approval_callback:
-                    user_approved = self.approval_callback(step.action, step.parameters)
-                else:
-                    user_approved = False
+            user_approved = False
+            approved_name = step.action
+            tool_def = registry.get_tool(approved_name)
+            if not tool_def:
+                blocked_steps += 1
+                step.status = "BLOCKED"
+                storage.update_step_result(step_db_id, "BLOCKED", "UNVERIFIED", observation="Unknown tool")
+                break
+            if tool_def.risk_level.value == "CONFIRM_REQUIRED":
+                snapshot = authorize_exact_action(approved_name, step.parameters, self.approval_callback)
+                user_approved = snapshot is not None and step.action == approved_name
+                if user_approved:
+                    step.parameters = snapshot
 
                 if not user_approved:
                     blocked_steps += 1
@@ -108,7 +115,7 @@ class TaskExecutor:
             max_retries = 0
             step_success = False
             for attempt in range(max_retries + 1):
-                tool_res = registry.execute(step.action, step.parameters, user_approved=user_approved)
+                tool_res = registry.execute(approved_name, step.parameters, user_approved=user_approved)
 
                 # VERIFY
                 ver_status, ver_obs = StateVerifier.verify_step(
@@ -171,7 +178,7 @@ class TaskExecutor:
             final_status = "COMPLETED"
         summary = f"Completed {completed_steps}/{len(plan.steps)} steps. (Failed: {failed_steps}, Blocked: {blocked_steps})"
         storage.update_task_status(plan.plan_id, final_status, summary=summary)
-        self.emit_output(f"\n[=] Task Finished: {final_status} - {summary}")
+        self.emit_output(f"\n[=] Task Finished: {final_status} — {summary}")
 
         return {
             "task_id": plan.plan_id,
