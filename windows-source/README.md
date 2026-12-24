@@ -15,3 +15,9 @@ python windows-source/test_storage.py
 ```
 
 No actual conversation data, credentials, recordings, logs, databases, backups or runtime state are included. No UI, model, microphone, account, external network or actual file-picker actions were performed.
+
+## Planner and execution safeguards
+
+12 additional offline checks passed: preserve structured plan metadata, reject unregistered tools and unknown fallback goals, fail closed on missing or nested failure results, block empty plans, preserve cancellation, stop after blocked/unverified actions, and avoid implicit screenshots. Tests use mocks, no desktop or network actions.
+
+Run `python windows-source/test_core_safety.py`. These modules rely on the remaining Windows runtime dependencies for real execution; not a complete application.
