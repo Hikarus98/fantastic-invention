@@ -1,7 +1,15 @@
-# ARIA / AREON / Methavi — Windows source validation (increment 1)
+# ARIA / AREON / Methavi — Windows source validation
 
-This directory holds three independently validated modules from the Windows development version: tool-call parser, diagnostic redaction, and SQLite schema. It is an incremental source-only sync, not a complete Windows application or replacement for the existing package.
+Source-only incremental sync from the Windows development version, without replacing the existing package. Included modules: tool-call parser, diagnostic redaction, SQLite schema, and desktop request validation. These are standalone checks; this is not a complete Windows application.
 
-On Windows Python 3.12.10, 11 standalone regression checks passed, including 1,000 deterministic malformed-call cases. The parser now rejects non-object argument payloads and missing tool names rather than returning invalid calls or raising TypeError. All 86 local current Python files passed syntax validation, but the other modules still need dependency, privacy and runtime review.
+- All 86 current Python files passed syntax validation before the incremental fixes.
+- 11 offline core regression checks passed, including 1,000 malformed inputs.
+- Five offline desktop guard test groups passed (credential-targeted fields are rejected, file-picker operation preserves its action discriminator, invalid picker modes and boolean coordinates are rejected).
+- The file-picker consumer was adjusted locally; its live desktop integration and other runtime modules are not included or validated yet.
 
-Run these self-contained tests with `python windows-source/test_safe_modules.py`. No actual conversation data, credentials, recordings, logs, databases, backups, or runtime state are included. The schema is structure only. GUI, remote execution, voice and live model features are not validated or included in this increment.
+```text
+python windows-source/test_safe_modules.py
+python windows-source/test_desktop_guard.py
+```
+
+No actual conversation data, credentials, recordings, logs, databases, backups or runtime state are included. No UI, model, microphone, account, external network or actual file-picker actions were performed.
