@@ -13,7 +13,9 @@
 - Safe named action registry and basic process-presence verification
 - Conversational browser phrases (`find`, `look up`, `search`, `visit`, `open a new tab`) routed to explicit safe helpers
 - Explicit browser search and URL opening commands
-- Environment-based settings\n- JSON personality/preferences settings applied to Ollama chat\n- Explicit, safe skill registry for modular capabilities
+- Environment-based settings
+- JSON personality/preferences settings applied to Ollama chat
+- Explicit, safe skill registry for modular capabilities
 - Sequential task runner with execution + verification gates and approval checkpoints
 - Windows-only download, executable launch, installer approval, and process verification primitives
 - Python package, Windows setup/launch scripts, and basic tests
@@ -21,8 +23,7 @@
 ## Planned / in progress
 
 - Wake word and background always-on listening
-- Window-level verification, wake word, and desktop UI
-- Action verification, wake word, and desktop UI
+- Window-level verification and a fuller desktop UI
 
 **Current limitation:** Voice is manually triggered for one utterance; there is no wake word or background always-on listening. The app launcher confirms a launch request, not that the window fully opened.
 
@@ -74,7 +75,9 @@ Use `/voice` to record one utterance (auto language), `/voice-te` for Telugu, or
 
 ## Project documents
 
-- [Roadmap](docs/ROADMAP.md)\n- [Personality and settings](docs/SETTINGS.md)\n- [Skills registry](docs/SKILLS.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Personality and settings](docs/SETTINGS.md)
+- [Skills registry](docs/SKILLS.md)
 - [Task execution and verification](docs/TASK_EXECUTION.md)
 - [Windows automation](docs/WINDOWS_AUTOMATION.md)
 - [Computer control prototype](docs/COMPUTER_CONTROL.md)
@@ -97,3 +100,7 @@ Personal project / learning build — **in development**, not production-ready.
 **M Sai Rishith** · [@Hikarus98](https://github.com/Hikarus98)
 
 Licensed under the [MIT License](LICENSE).
+
+## Validation
+
+See [VALIDATION.md](VALIDATION.md) for the regression suite, measured coverage and hardware-testing limitations.

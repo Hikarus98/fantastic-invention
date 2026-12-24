@@ -30,20 +30,29 @@ def download_file(url: str, destination: str, *, timeout: int = 60) -> Automatio
     if not url.lower().startswith(("https://", "http://")):
         return AutomationResult(False, "Only HTTP(S) download URLs are accepted.")
     target = Path(destination).expanduser().resolve()
+    created = False
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
-        request = urllib.request.Request(url, headers={"User-Agent": "ARIA-assistant/1.0"})
-        with urllib.request.urlopen(request, timeout=timeout) as response, target.open("wb") as out:
-            while True:
-                chunk = response.read(1024 * 128)
-                if not chunk: break
-                out.write(chunk)
-        if not target.is_file() or target.stat().st_size == 0:
-            return AutomationResult(False, "Download returned an empty or missing file.", str(target))
+        # Reserve the destination atomically; never overwrite existing files.
+        with target.open("xb") as out:
+            created = True
+            request = urllib.request.Request(url, headers={"User-Agent": "ARIA-assistant/1.0"})
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                while True:
+                    chunk = response.read(1024 * 128)
+                    if not chunk:
+                        break
+                    out.write(chunk)
+        if target.stat().st_size == 0:
+            target.unlink()
+            return AutomationResult(False, "Download returned an empty file.", str(target))
         return AutomationResult(True, f"Downloaded ({target.stat().st_size} bytes).", str(target))
     except Exception as exc:
-        try: target.unlink(missing_ok=True)
-        except Exception: pass
+        if created:
+            try:
+                target.unlink(missing_ok=True)
+            except OSError:
+                pass
         return AutomationResult(False, f"Download failed: {exc}")
 
 

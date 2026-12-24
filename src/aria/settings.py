@@ -32,8 +32,10 @@ class SettingsStore:
             return AssistantSettings()
         try:
             raw = json.loads(self.path.read_text(encoding="utf-8"))
+            if not isinstance(raw, dict):
+                return AssistantSettings()
             allowed = AssistantSettings.__dataclass_fields__.keys()
-            return AssistantSettings(**{k: v for k, v in raw.items() if k in allowed})
+            return AssistantSettings(**{k: v for k, v in raw.items() if k in allowed and isinstance(v, str)})
         except (OSError, json.JSONDecodeError, TypeError):
             return AssistantSettings()
 

@@ -12,8 +12,8 @@ class CommandResult:
     message: str
 
 _OPEN_PATTERNS=(
- re.compile(r"^(?:open|launch|start)\s+(.+?)$",re.I),
  re.compile(r"^open\s+(?:the\s+)?(.+?)\s+app$",re.I),
+ re.compile(r"^(?:open|launch|start)\s+(.+?)$",re.I),
 )
 _SEARCH_PATTERNS=(
  re.compile(r"^(?:search(?:\s+the\s+web)?\s+for|google|search)\s+(.+)$",re.I),

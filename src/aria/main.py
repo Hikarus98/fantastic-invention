@@ -8,18 +8,28 @@ from .memory import MemoryStore
 from .router import route_command
 
 
-def main() -> None:
+def split_command(command: str) -> list[str]:
+    """Parse quoted arguments while preserving Windows path separators."""
+    lexer = shlex.shlex(command, posix=True)
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    lexer.escape = ""
+    return list(lexer)
+
+
+def main() -> int | None:
     parser = argparse.ArgumentParser(description="ARIA local AI assistant")
     parser.add_argument("--check", action="store_true", help="check Ollama connection")
     parser.add_argument("--no-memory", action="store_true", help="disable persistent chat history")
     parser.add_argument("--history", type=int, default=12, help="number of previous messages sent as context")
     args = parser.parse_args()
     client = OllamaClient(Config())
-    memory = None if args.no_memory else MemoryStore()
     if args.check:
-        print("Ollama:", "connected" if client.health() else "not reachable")
+        healthy = client.health()
+        print("Ollama:", "connected" if healthy else "not reachable")
         print("Model:", client.config.ollama_model)
-        return
+        return 0 if healthy else 1
+    memory = None if args.no_memory else MemoryStore()
 
     print("ARIA (formerly AREON) | Local AI Assistant (Ctrl+C to exit)")
     print("Conversation context:", "off" if memory is None else f"local memory ({args.history} messages)")
@@ -50,7 +60,7 @@ def main() -> None:
                         print("Voice error:", exc)
                     continue
                 try:
-                    parts = shlex.split(prompt[1:])
+                    parts = split_command(prompt[1:])
                     verb = parts[0].lower() if parts else ""
                     if verb == "download" and len(parts) == 3:
                         from .windows_automation import download_file
@@ -96,4 +106,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
