@@ -27,3 +27,9 @@ Run `python windows-source/test_core_safety.py`. These modules rely on the remai
 12 additional synthetic checks passed. The unvalidated remote listener now defaults to loopback, requires an explicit key, rejects built-in/empty secrets, verifies payload and token expiration, and refuses remote execution or screenshot endpoints pending independent local user authorization. The test suite mocks binding and requests, does not start a server, and never reads the user's real environment or secrets. Remote control remains intentionally disabled.
 
 Run `python windows-source/test_remote_safety.py`. Current total: 45 offline regression checks.
+
+## Ollama model transport and routing
+
+12 additional mocked checks passed in Windows: safe endpoint validation, malformed model lists and tool calls, streaming completion, context size, installed model selection and ordinary responses. No real model, external endpoint or account contacted. Cumulative Windows-source tests: 57. The prior exact public branch passed all 45 offline tests and 79 original package tests on a separate clean Linux checkout. The complete application still requires live device/dependency validation.
+
+Run `python windows-source/test_model_transport.py`.
