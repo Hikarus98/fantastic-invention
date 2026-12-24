@@ -21,3 +21,9 @@ No actual conversation data, credentials, recordings, logs, databases, backups o
 12 additional offline checks passed: preserve structured plan metadata, reject unregistered tools and unknown fallback goals, fail closed on missing or nested failure results, block empty plans, preserve cancellation, stop after blocked/unverified actions, and avoid implicit screenshots. Tests use mocks, no desktop or network actions.
 
 Run `python windows-source/test_core_safety.py`. These modules rely on the remaining Windows runtime dependencies for real execution; not a complete application.
+
+## Remote configuration and authentication
+
+12 additional synthetic checks passed. The unvalidated remote listener now defaults to loopback, requires an explicit key, rejects built-in/empty secrets, verifies payload and token expiration, and refuses remote execution or screenshot endpoints pending independent local user authorization. The test suite mocks binding and requests, does not start a server, and never reads the user's real environment or secrets. Remote control remains intentionally disabled.
+
+Run `python windows-source/test_remote_safety.py`. Current total: 45 offline regression checks.
