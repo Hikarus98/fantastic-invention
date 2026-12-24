@@ -2,13 +2,15 @@
 from __future__ import annotations
 
 import requests
-from .config import Config\nfrom .settings import SettingsStore
+from .config import Config
+from .settings import SettingsStore
 
 
 class OllamaClient:
     def __init__(self, config: Config | None = None, timeout: int = 120):
         self.config = config or Config()
-        self.timeout = timeout\n        self.settings = SettingsStore().load()
+        self.timeout = timeout
+        self.settings = SettingsStore().load()
 
     def chat(self, prompt: str, system: str = "You are ARIA, a helpful local AI assistant.",
              history: list[dict[str, str]] | None = None) -> str:

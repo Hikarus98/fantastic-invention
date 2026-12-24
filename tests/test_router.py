@@ -16,14 +16,14 @@ def test_unknown_command_is_not_executed():
     assert not result.success
 
 
-@patch("aria.router.launch_app", return_value=LaunchResult(True, "firefox", "Launch request sent"))
+@patch("aria.actions.launch_app", return_value=LaunchResult(True, "firefox", "Launch request sent"))
 def test_open_firefox_routes_to_launcher(mock_launch):
     result = route_command("Open Firefox")
     mock_launch.assert_called_once_with("firefox")
     assert result.handled and result.success
 
 
-@patch("aria.router.launch_app", return_value=LaunchResult(False, "paint", "not allowed"))
+@patch("aria.actions.launch_app", return_value=LaunchResult(False, "paint", "not allowed"))
 def test_disallowed_app_fails_safely(mock_launch):
     result = route_command("open Paint")
     mock_launch.assert_called_once_with("paint")

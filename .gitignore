@@ -24,3 +24,9 @@ env/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Local assistant memory/settings and test/build output
+data/
+*.egg-info/
+.pytest_cache/
+.coverage

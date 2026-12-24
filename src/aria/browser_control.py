@@ -2,15 +2,26 @@
 from __future__ import annotations
 import re
 import webbrowser
-from urllib.parse import quote_plus
+from urllib.parse import quote_plus, urlsplit
 
 _ALLOWED_SCHEMES=("http://","https://")
 
 def normalize_url(value: str) -> str | None:
     text=value.strip()
     if not text: return None
+    if text == "about:blank":
+        return text
+    if any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in text) or "\\" in text:
+        return None
     if re.match(r"^https?://",text,re.I):
-        return text if text.lower().startswith(_ALLOWED_SCHEMES) else None
+        try:
+            parsed = urlsplit(text)
+            if not parsed.hostname or parsed.username is not None or parsed.password is not None:
+                return None
+            _ = parsed.port
+        except ValueError:
+            return None
+        return text
     # Only accept simple domain-like strings; do not interpret arbitrary text as a URL.
     if re.fullmatch(r"[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:/[^\s]*)?",text):
         return "https://"+text
