@@ -33,3 +33,11 @@ Run `python windows-source/test_remote_safety.py`. Current total: 45 offline reg
 12 additional mocked checks passed in Windows: safe endpoint validation, malformed model lists and tool calls, streaming completion, context size, installed model selection and ordinary responses. No real model, external endpoint or account contacted. Cumulative Windows-source tests: 57. The prior exact public branch passed all 45 offline tests and 79 original package tests on a separate clean Linux checkout. The complete application still requires live device/dependency validation.
 
 Run `python windows-source/test_model_transport.py`.
+
+## Modular Windows package sync
+
+The source-only Windows package was expanded to 41 Python modules after isolated import verification using the existing Windows Python 3.13 environment. All 41 imports succeeded with device and network calls blocked; 29 sensitive registry operations were denied before dispatch without approval; 11 additional startup/registry/remote/config checks passed. Background worker and MCP connection no longer start on import; tool dispatch requires an explicit per-action approval callback for sensitive operations. The dashboard does not grant blanket approval. There are no credentials, actual user files, databases, recordings, caches or archives in this snapshot.
+
+The Windows package is a development snapshot, not a production release. Device actions, real Ollama inference, GUI interactions, voice capture/playback and third-party integrations are not live-tested. Remote command/screenshot endpoints are deliberately blocked. Legacy root voice assistant and external integrations are not included. The original package in `src/aria/` remains unchanged.
+
+To repeat the integration validation on Windows with the project's dependencies installed: `python windows-source/validate_windows_imports.py`. It copies only the modular source to an isolated temporary directory, creates synthetic state there, and blocks all network, process, and desktop operations.
